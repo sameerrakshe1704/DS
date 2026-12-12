@@ -1,0 +1,463 @@
+
+#include <iostream>
+#include <queue>
+#include <string>
+using namespace std;
+
+// Product Structure
+struct Product {
+    int id;
+    string name;
+    int quantity;
+    float price;
+};
+
+// BST Node
+struct Node {
+    Product data;
+    Node* left;
+    Node* right;
+
+    Node(Product p) {
+        data = p;
+        left = right = NULL;
+    }
+};
+
+// Binary Search Tree
+class Inventory {
+private:
+    Node* root;
+
+    // Insert Product
+    Node* insert(Node* root, Product p) {
+        if (root == NULL)
+            return new Node(p);
+
+        if (p.id < root->data.id)
+            root->left = insert(root->left, p);
+
+        else if (p.id > root->data.id)
+            root->right = insert(root->right, p);
+
+        else
+            cout << "Product ID already exists!\n";
+
+        return root;
+    }
+
+    // Search Product
+    Node* search(Node* root, int id) {
+        if (root == NULL || root->data.id == id)
+            return root;
+
+        if (id < root->data.id)
+            return search(root->left, id);
+
+        return search(root->right, id);
+    }
+
+    // Find Minimum Node
+    Node* findMin(Node* root) {
+        while (root->left != NULL)
+            root = root->left;
+
+        return root;
+    }
+
+    // Delete Product
+    Node* deleteProduct(Node* root, int id) {
+        if (root == NULL)
+            return NULL;
+
+        if (id < root->data.id)
+            root->left = deleteProduct(root->left, id);
+
+        else if (id > root->data.id)
+            root->right = deleteProduct(root->right, id);
+
+        else {
+            if (root->left == NULL) {
+                Node* temp = root->right;
+                delete root;
+                return temp;
+            }
+
+            else if (root->right == NULL) {
+                Node* temp = root->left;
+                delete root;
+                return temp;
+            }
+
+            Node* temp = findMin(root->right);
+
+            root->data = temp->data;
+
+            root->right =
+                deleteProduct(root->right, temp->data.id);
+        }
+
+        return root;
+    }
+
+    // Display Product
+    void displayProduct(Product p) {
+        cout << "\nProduct ID: " << p.id;
+        cout << "\nProduct Name: " << p.name;
+        cout << "\nQuantity: " << p.quantity;
+        cout << "\nPrice: Rs. " << p.price;
+        cout << "\n-------------------------\n";
+    }
+
+    // Preorder Traversal
+    void preorder(Node* root) {
+        if (root == NULL)
+            return;
+
+        displayProduct(root->data);
+        preorder(root->left);
+        preorder(root->right);
+    }
+
+    // Inorder Traversal
+    void inorder(Node* root) {
+        if (root == NULL)
+            return;
+
+        inorder(root->left);
+        displayProduct(root->data);
+        inorder(root->right);
+    }
+
+    // Postorder Traversal
+    void postorder(Node* root) {
+        if (root == NULL)
+            return;
+
+        postorder(root->left);
+        postorder(root->right);
+        displayProduct(root->data);
+    }
+
+    // Destroy BST
+    void destroyTree(Node* root) {
+        if (root == NULL)
+            return;
+
+        destroyTree(root->left);
+        destroyTree(root->right);
+        delete root;
+    }
+
+public:
+    Inventory() {
+        root = NULL;
+    }
+
+    // Add Product
+    void addProduct() {
+        Product p;
+
+        cout << "Enter Product ID: ";
+        cin >> p.id;
+
+        if (search(root, p.id) != NULL) {
+            cout << "Product ID already exists!\n";
+            return;
+        }
+
+        cout << "Enter Product Name: ";
+        cin >> p.name;
+
+        cout << "Enter Quantity: ";
+        cin >> p.quantity;
+
+        cout << "Enter Price: ";
+        cin >> p.price;
+
+        if (p.quantity < 0 || p.price < 0) {
+            cout << "Invalid quantity or price!\n";
+            return;
+        }
+
+        root = insert(root, p);
+
+        cout << "Product added successfully!\n";
+    }
+
+    // Update Product
+    void updateProduct() {
+        int id;
+
+        cout << "Enter Product ID to update: ";
+        cin >> id;
+
+        Node* temp = search(root, id);
+
+        if (temp == NULL) {
+            cout << "Product not found!\n";
+            return;
+        }
+
+        cout << "Enter New Product Name: ";
+        cin >> temp->data.name;
+
+        cout << "Enter New Quantity: ";
+        cin >> temp->data.quantity;
+
+        cout << "Enter New Price: ";
+        cin >> temp->data.price;
+
+        if (temp->data.quantity < 0 ||
+            temp->data.price < 0) {
+            cout << "Invalid quantity or price!\n";
+            return;
+        }
+
+        cout << "Product updated successfully!\n";
+    }
+
+    // Remove Product
+    void removeProduct() {
+        int id;
+
+        cout << "Enter Product ID to remove: ";
+        cin >> id;
+
+        if (search(root, id) == NULL) {
+            cout << "Product not found!\n";
+            return;
+        }
+
+        root = deleteProduct(root, id);
+
+        cout << "Product removed successfully!\n";
+    }
+
+    // Search Product
+    void searchProduct() {
+        int id;
+
+        cout << "Enter Product ID to search: ";
+        cin >> id;
+
+        Node* temp = search(root, id);
+
+        if (temp == NULL) {
+            cout << "Product not found!\n";
+        }
+        else {
+            cout << "\nProduct Found!\n";
+            displayProduct(temp->data);
+        }
+    }
+
+    // Generate Inventory Reports
+    void generateReports() {
+        if (root == NULL) {
+            cout << "Inventory is empty!\n";
+            return;
+        }
+
+        cout << "\n===== PREORDER TRAVERSAL =====\n";
+        preorder(root);
+
+        cout << "\n===== INORDER TRAVERSAL =====\n";
+        inorder(root);
+
+        cout << "\n===== POSTORDER TRAVERSAL =====\n";
+        postorder(root);
+
+        cout << "\n===== LEVEL ORDER TRAVERSAL =====\n";
+
+        queue<Node*> q;
+        q.push(root);
+
+        while (!q.empty()) {
+            Node* temp = q.front();
+            q.pop();
+
+            displayProduct(temp->data);
+
+            if (temp->left != NULL)
+                q.push(temp->left);
+
+            if (temp->right != NULL)
+                q.push(temp->right);
+        }
+    }
+
+    // Get Product for Restocking
+    bool getProduct(int id, Product& p) {
+        Node* temp = search(root, id);
+
+        if (temp == NULL)
+            return false;
+
+        p = temp->data;
+        return true;
+    }
+
+    // Destructor
+    ~Inventory() {
+        destroyTree(root);
+    }
+};
+
+// Restocking Request
+struct Restock {
+    int productID;
+    int priority;
+};
+
+// Binary Heap
+class RestockHeap {
+private:
+    priority_queue<pair<int, int>> heap;
+
+public:
+
+    // Add Restocking Request
+    void addRequest(int id, int priority) {
+        heap.push({priority, id});
+
+        cout << "Restocking request added successfully!\n";
+    }
+
+    // Process Urgent Request
+    void processRequest(Inventory& inv) {
+        if (heap.empty()) {
+            cout << "No restocking requests available!\n";
+            return;
+        }
+
+        pair<int, int> request = heap.top();
+        heap.pop();
+
+        Product p;
+
+        cout << "\nProcessing Urgent Restocking Request\n";
+        cout << "Product ID: " << request.second;
+        cout << "\nPriority: " << request.first;
+
+        if (inv.getProduct(request.second, p)) {
+            cout << "\nProduct Name: " << p.name;
+            cout << "\nCurrent Quantity: " << p.quantity;
+        }
+        else {
+            cout << "\nProduct no longer exists in inventory.";
+        }
+
+        cout << "\n-------------------------\n";
+    }
+
+    // Display All Requests
+    void displayRequests() {
+        if (heap.empty()) {
+            cout << "No restocking requests available!\n";
+            return;
+        }
+
+        priority_queue<pair<int, int>> temp = heap;
+
+        cout << "\n===== RESTOCKING PRIORITY LIST =====\n";
+
+        while (!temp.empty()) {
+            cout << "Product ID: " << temp.top().second
+                 << " | Priority: " << temp.top().first
+                 << endl;
+
+            temp.pop();
+        }
+    }
+};
+
+// Main Function
+int main() {
+    Inventory inv;
+    RestockHeap heap;
+
+    int choice, id, priority;
+
+    do {
+        cout << "\n====================================\n";
+        cout << " SMART WAREHOUSE INVENTORY SYSTEM\n";
+        cout << "====================================\n";
+
+        cout << "1. Add Product\n";
+        cout << "2. Update Product\n";
+        cout << "3. Remove Product\n";
+        cout << "4. Search Product\n";
+        cout << "5. Generate Inventory Reports\n";
+        cout << "6. Add Restocking Request\n";
+        cout << "7. Process Urgent Request\n";
+        cout << "8. Display Restocking Requests\n";
+        cout << "0. Exit\n";
+
+        cout << "\nEnter Your Choice: ";
+        cin >> choice;
+
+        switch (choice) {
+
+        case 1:
+            inv.addProduct();
+            break;
+
+        case 2:
+            inv.updateProduct();
+            break;
+
+        case 3:
+            inv.removeProduct();
+            break;
+
+        case 4:
+            inv.searchProduct();
+            break;
+
+        case 5:
+            inv.generateReports();
+            break;
+
+        case 6:
+            cout << "Enter Product ID: ";
+            cin >> id;
+
+            cout << "Enter Priority (Higher = More Urgent): ";
+            cin >> priority;
+
+            if (priority < 1) {
+                cout << "Priority must be positive!\n";
+                break;
+            }
+
+            {
+                Product p;
+
+                if (inv.getProduct(id, p))
+                    heap.addRequest(id, priority);
+                else
+                    cout << "Product not found!\n";
+            }
+            break;
+
+        case 7:
+            heap.processRequest(inv);
+            break;
+
+        case 8:
+            heap.displayRequests();
+            break;
+
+        case 0:
+            cout << "Exiting Inventory System...\n";
+            break;
+
+        default:
+            cout << "Invalid Choice! Try Again.\n";
+        }
+
+    } while (choice != 0);
+
+    return 0;
+}
